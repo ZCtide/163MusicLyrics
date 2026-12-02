@@ -1,0 +1,32 @@
+name: Sync fork with upstream
+
+on:
+  schedule:
+    - cron: "0 3 * * *"   # 每天 UTC 03:00，可按需改
+  workflow_dispatch:       # 也可以手动点 Run workflow
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout fork
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Sync with upstream
+        env:
+          UPSTREAM_REPO: https://github.com/jitwxs/163MusicLyrics
+          BRANCH: master   # 要同步的分支（上游与本仓库都是 master）
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git remote add upstream "$UPSTREAM_REPO" || git remote set-url upstream "$UPSTREAM_REPO"
+          git fetch upstream "$BRANCH"
+          git checkout "$BRANCH"
+          git merge "upstream/$BRANCH" --allow-unrelated-histories -m "Sync with upstream"
+          git push origin "$BRANCH"
